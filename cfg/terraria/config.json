@@ -1,0 +1,10 @@
+{
+  "port": {
+    "game": 35020,
+    "rcon": 34111
+  },
+  "user": {
+    "name": "server-user:30120",
+    "group": "server-group:30120"
+  }
+}

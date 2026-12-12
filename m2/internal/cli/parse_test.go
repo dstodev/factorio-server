@@ -14,22 +14,28 @@ func TestSplitNextDelimiter(t *testing.T) {
 		expectRemaining []string
 	}{
 		{
-			name:            "No Args",
+			name:            "NoArgs",
 			input:           []string{},
 			expectNext:      []string{},
 			expectRemaining: nil,
 		},
 		{
-			name:            "No Delimiter",
-			input:           []string{"some", "--arg", "-args"},
-			expectNext:      []string{"some", "--arg", "-args", "--"},
+			name:            "NoDelimiter",
+			input:           []string{"a", "-a", "--a"},
+			expectNext:      []string{"a", "-a", "--a", "--"},
 			expectRemaining: nil,
 		},
 		{
-			name:            "With Delimiter",
-			input:           []string{"some", "--arg", "-args", "--"},
-			expectNext:      []string{"some", "--arg", "-args", "--"},
+			name:            "WithDelimiter",
+			input:           []string{"a", "-a", "--a", "--"},
+			expectNext:      []string{"a", "-a", "--a", "--"},
 			expectRemaining: nil,
+		},
+		{
+			name:            "WithDelimiterAndRemaining",
+			input:           []string{"a", "-a", "--a", "--", "b", "-b", "--b"},
+			expectNext:      []string{"a", "-a", "--a", "--"},
+			expectRemaining: []string{"b", "-b", "--b"},
 		},
 	}
 	for _, tc := range testCases {
@@ -48,24 +54,29 @@ func TestDelimit(t *testing.T) {
 		expect []string
 	}{
 		{
-			name:   "No Args",
+			name:   "NoArgs",
 			input:  []string{},
 			expect: []string{},
 		},
 		{
-			name:   "Empty String",
+			name:   "EmptyString",
 			input:  []string{""},
 			expect: []string{"", "--"},
 		},
 		{
-			name:   "Positional",
+			name:   "OneArg",
 			input:  []string{"a"},
 			expect: []string{"a", "--"},
 		},
 		{
-			name:   "One Arg",
-			input:  []string{"-a"},
-			expect: []string{"-a", "--"},
+			name:   "MultipleArgs",
+			input:  []string{"a", "-a", "--a"},
+			expect: []string{"a", "-a", "--a", "--"},
+		},
+		{
+			name:   "AlreadyDelimited",
+			input:  []string{"a", "-a", "--a", "--"},
+			expect: []string{"a", "-a", "--a", "--"},
 		},
 	}
 	for _, tc := range testCases {
@@ -83,37 +94,37 @@ func TestExpand(t *testing.T) {
 		expect []string
 	}{
 		{
-			name:   "Empty String",
+			name:   "EmptyString",
 			input:  "",
 			expect: []string{""},
 		},
 		{
 			name:   "Positional",
-			input:  "a",
-			expect: []string{"a"},
+			input:  "abc",
+			expect: []string{"abc"},
 		},
 		{
-			name:   "One Arg",
+			name:   "OneOpt",
 			input:  "-a",
 			expect: []string{"-a"},
 		},
 		{
-			name:   "Two Args",
+			name:   "TwoOpts",
 			input:  "-ab",
 			expect: []string{"-a", "-b"},
 		},
 		{
-			name:   "Ignore Long Args",
+			name:   "IgnoreLongOpts",
 			input:  "--input",
 			expect: []string{"--input"},
 		},
 		{
-			name:   "Space in input",
+			name:   "SpaceInInput",
 			input:  "-a b",
 			expect: []string{"-a", "- ", "-b"},
 		},
 		{
-			name:   "Dash in input",
+			name:   "DashInInput",
 			input:  "-a-b",
 			expect: []string{"-a", "--", "-b"},
 		},

@@ -1,13 +1,14 @@
 '''Command to stop a game server.'''
 
 
-from requests.exceptions import ConnectionError as RequestsConnectionError
+import time
 
 from manage import game
 from manage.command.rcon import Rcon
 from manage.command.schedule import Schedule
 from manage.docker.container import GameContainer
 from manage.rcon import RconError
+from requests.exceptions import ConnectionError as RequestsConnectionError
 
 
 class Stop:
@@ -39,19 +40,30 @@ class Stop:
         except KeyError:
             pass
 
+        # self.console_save_command = None
+
+        # try:
+        #     cfg_console = game.cfg_data(name)['console']
+        #     self.console_save_command = cfg_console.get('save', None)
+        # except KeyError:
+        #     pass
+
     def execute(self) -> None:
         '''Stop the game server.'''
         container = GameContainer(f'{self.name}-server', None)  # Only reattach
+        container.execute(['touch', '/tmp/stopfile'])
 
         try:
-            # Try graceful shutdown first
-            container.execute(['touch', '/tmp/stopfile'])
             self.try_rcon.execute()
+        except RconError:
+            pass
+
+        try:
             result = container.wait(timeout=self.timeout)
             self.last_result = result
+        except (RuntimeError, RequestsConnectionError):
+            pass
 
-        except (RuntimeError, RconError, RequestsConnectionError):
-            container = GameContainer(f'{self.name}-server', None)
-            if container.container is not None:
-                container.container.stop()
-                container.wait()
+        if container.container is not None:
+            container.container.stop(timeout=self.timeout)
+            container.wait()

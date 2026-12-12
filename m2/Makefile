@@ -1,3 +1,6 @@
+# This Makefile is a "swiss army knife" for developers to quickly do common
+# things like build images, start shells in containers, etc.
+
 MAKEFLAGS += --no-print-directory
 
 TIME := /usr/bin/time -f ':: Time elapsed: %es'
@@ -13,14 +16,16 @@ GO_BIN := $(if $(GOBIN),$(GOBIN),$(GO_PATH)/bin)
 
 include script/util.mk
 
+.DEFAULT_GOAL := help
+
 help:
 	@echo "Available targets:"
-# avoid listing targets of all makefiles by using THIS_MAKEFILE over MAKEFILE_LIST
 	@awk -F: '/^[^_.][A-Za-z0-9_-]*:/ { print "  " $$1 }' $(THIS_MAKEFILE)
 .PHONY: help
 
 test:
 	@$(MAKE) test-reset
+#	`-` ignores errors so test-clean always runs
 	-@$(MAKE) test-run
 	@$(MAKE) test-clean
 .PHONY: test
@@ -29,17 +34,13 @@ test-reset:
 	@go clean -testcache
 .PHONY: test-reset
 
-test-run: _gotest m2test-image
+test-run: m2test-image
 	@$(TIME) $(GO_BIN)/gotest $(GOFLAGS) ./...
 .PHONY: test-run
 
 test-clean:
 	@docker container prune --force
 .PHONY: test-clean
-
-_gotest:
-	@go install github.com/rakyll/gotest@latest
-.PHONY: _gotest
 
 m2test-image:
 	@docker build docker \

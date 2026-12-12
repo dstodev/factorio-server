@@ -1,7 +1,7 @@
 FROM ubuntu:noble
 
 RUN apt-get update \
-	&& apt-get install -y \
+	&& apt-get install --yes \
 	build-essential \
 	vim \
 	&& apt-get clean \

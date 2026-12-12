@@ -1,0 +1,15 @@
+{
+  "rcon": {
+    "say": "broadcast ::",
+    "stop": "shutdown 30 Closing server in 30 seconds!",
+    "save": "save"
+  },
+  "port": {
+    "game": 34700,
+    "rcon": 34111
+  },
+  "user": {
+    "name": "server-user:30120",
+    "group": "server-group:30120"
+  }
+}

@@ -3,27 +3,25 @@ package internal_test
 import (
 	"bufio"
 	"manage2/internal"
-	"reflect"
+	"manage2/internal/test"
 	"testing"
 )
 
 func TestSliceToExcludesNil(t *testing.T) {
-	tests := []struct {
+	testCases := []struct {
 		name   string
-		values []any
-		want   []any
+		input  []any
+		expect []any
 	}{
-		{"empty", []any{}, []any{}},
-		{"oneNil", []any{nil}, []any{}},
-		{"oneValue", []any{1}, []any{1}},
-		{"multiple", []any{1, nil, 2, nil, 3}, []any{1, 2, 3}},
+		{name: "Empty", input: []any{}, expect: []any{}},
+		{"OneNil", []any{nil}, []any{}},
+		{"OneValue", []any{1}, []any{1}},
+		{"Multiple", []any{1, nil, 2, nil, 3}, []any{1, 2, 3}},
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := internal.SliceTo[any](tt.values...); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("expected '%v', received %v", tt.want, got)
-			}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			received := internal.SliceTo[any](tc.input...)
+			test.AssertEqual(t, tc.expect, received)
 		})
 	}
 }

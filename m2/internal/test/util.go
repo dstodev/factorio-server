@@ -45,10 +45,19 @@ func (d *TestDir) WriteFile(name, content string, mode os.FileMode) string {
 	return path
 }
 
-func AssertEqual[T any](t *testing.T, expected T, received T) bool {
+func AssertEqual[T any](t *testing.T, a, b T) bool {
 	t.Helper()
-	if !reflect.DeepEqual(expected, received) {
-		t.Errorf("expected: %#v != received: %#v", expected, received)
+	if !reflect.DeepEqual(a, b) {
+		t.Errorf("\n   a: %#v\n!= b: %#v", a, b)
+		return false
+	}
+	return true
+}
+
+func AssertNotEqual[T any](t *testing.T, a, b T) bool {
+	t.Helper()
+	if reflect.DeepEqual(a, b) {
+		t.Errorf("\n   a: %#v\n== b: %#v", a, b)
 		return false
 	}
 	return true

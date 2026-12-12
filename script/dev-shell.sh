@@ -139,7 +139,7 @@ preamble() {
 print_mounts() {
 	local mounts=("$@")
 
-	if [ -z "$mounts" ]; then
+	if [ "${#mounts[@]}" -eq 0 ]; then
 		return
 	fi
 

@@ -1,16 +1,14 @@
 package cli
 
-func SplitDelimiters(args []string) {
-	// TODO
-}
-
 func SplitNextDelimiter(args []string) (next []string, remaining []string) {
 	next = Delimit(args)
 	for i, arg := range args {
 		if arg == "--" {
 			next = args[:i+1]
 			remaining = args[i+1:]
-
+			if len(remaining) == 0 {
+				remaining = nil
+			}
 			break
 		}
 	}

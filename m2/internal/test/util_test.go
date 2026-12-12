@@ -46,53 +46,53 @@ func TestTouchFile(t *testing.T) {
 func TestWriteFile(t *testing.T) {
 	workdir := test.Workdir(t)
 
-	cases := []struct {
-		name            string
-		inputContent    string
-		expectedContent string
-		mode            os.FileMode
+	testCases := []struct {
+		name          string
+		inputContent  string
+		expectContent string
+		mode          os.FileMode
 	}{
 		{
-			name:            "empty-file.txt",
-			inputContent:    "",
-			expectedContent: "",
-			mode:            0o644,
+			name:          "empty-file.txt",
+			inputContent:  "",
+			expectContent: "",
+			mode:          0o644,
 		},
 		{
-			name:            "hello.txt",
-			inputContent:    "Hello, world!",
-			expectedContent: "Hello, world!\n",
-			mode:            0o644,
+			name:          "hello.txt",
+			inputContent:  "Hello, world!",
+			expectContent: "Hello, world!\n",
+			mode:          0o644,
 		},
 		{
-			name:            "script.sh",
-			inputContent:    "#!/bin/sh\necho 'Hello, world!'",
-			expectedContent: "#!/bin/sh\necho 'Hello, world!'\n",
-			mode:            0o755,
+			name:          "script.sh",
+			inputContent:  "#!/bin/sh\necho 'Hello, world!'",
+			expectContent: "#!/bin/sh\necho 'Hello, world!'\n",
+			mode:          0o755,
 		},
 		{
-			name:            "newlines.txt",
-			inputContent:    "\n\nLine 1\nLine 2\n\n",
-			expectedContent: "Line 1\nLine 2\n",
-			mode:            0o644,
+			name:          "newlines.txt",
+			inputContent:  "\n\nLine 1\nLine 2\n\n",
+			expectContent: "Line 1\nLine 2\n",
+			mode:          0o644,
 		},
 		{
-			name:            "spaces.txt",
-			inputContent:    "  \t  \r  \n  ",
-			expectedContent: "",
-			mode:            0o644,
+			name:          "spaces.txt",
+			inputContent:  "  \t  \r  \n  ",
+			expectContent: "",
+			mode:          0o644,
 		},
 	}
 
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			filePath := workdir.Path + "/" + c.name
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			filePath := workdir.Path + "/" + tc.name
 
 			if _, err := os.Stat(filePath); !errors.Is(err, os.ErrNotExist) {
 				t.Fatalf("expected file to not exist: %s", filePath)
 			}
 
-			writePath := workdir.WriteFile(c.name, c.inputContent, c.mode)
+			writePath := workdir.WriteFile(tc.name, tc.inputContent, tc.mode)
 			if writePath != filePath {
 				t.Fatalf("expected path '%s', received: %s", filePath, writePath)
 			}
@@ -102,8 +102,8 @@ func TestWriteFile(t *testing.T) {
 				t.Fatalf("failed to read file '%s': %v", filePath, err)
 			}
 
-			if string(data) != c.expectedContent {
-				expected := strings.ReplaceAll(c.expectedContent, "\n", `\n`)
+			if string(data) != tc.expectContent {
+				expected := strings.ReplaceAll(tc.expectContent, "\n", `\n`)
 				received := strings.ReplaceAll(string(data), "\n", `\n`)
 				t.Fatalf("expected content '%s', received: %s", expected, received)
 			}
@@ -112,8 +112,8 @@ func TestWriteFile(t *testing.T) {
 			if err != nil {
 				t.Fatalf("failed to stat file '%s': %v", filePath, err)
 			}
-			if c.mode != info.Mode() {
-				t.Fatalf("expected file mode '%o', received: %o", c.mode, info.Mode())
+			if tc.mode != info.Mode() {
+				t.Fatalf("expected file mode '%o', received: %o", tc.mode, info.Mode())
 			}
 		})
 	}
